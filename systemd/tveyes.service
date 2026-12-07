@@ -1,0 +1,6 @@
+[Unit]
+Description=TV eyes: phone camera page for watching the TV screen
+
+[Service]
+ExecStart=/usr/bin/python3 -I %h/.local/share/tvremote/eyes/server.py
+Restart=on-failure

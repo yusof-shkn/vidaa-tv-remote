@@ -1,0 +1,8 @@
+# pairing tokens, the TV's address and keys never go in the repo
+state.json
+state.json.tmp
+certs/
+eyes/*.pem
+venv/
+__pycache__/
+*.jpg

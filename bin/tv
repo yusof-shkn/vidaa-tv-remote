@@ -1,0 +1,4 @@
+#!/bin/sh
+# Hisense VIDAA TV remote: runs tvremote.py with its own Python environment.
+D="${TVREMOTE_HOME:-$HOME/.local/share/tvremote}"
+exec "$D/venv/bin/python" -I "$D/tvremote.py" "$@"

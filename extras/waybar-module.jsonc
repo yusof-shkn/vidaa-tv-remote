@@ -1,0 +1,11 @@
+// Waybar: add "custom/tv" to modules-right, and this to your modules file.
+// Click: remote · Right-click: power · Scroll: volume. Classes: .on / .off
+"custom/tv": {
+    "exec": "~/.local/bin/tv status --waybar",
+    "return-type": "json",
+    "interval": 10,
+    "on-click": "~/.local/bin/tv-remote-window",
+    "on-click-right": "~/.local/bin/tv power",
+    "on-scroll-up": "~/.local/bin/tv vol up",
+    "on-scroll-down": "~/.local/bin/tv vol down"
+}

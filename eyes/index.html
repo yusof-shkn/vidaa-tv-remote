@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TV eyes</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0a0d0c; color: #d7e0dc; font: 17px/1.4 -apple-system, system-ui, sans-serif;
+         display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 16px 32px; }
+  h1 { font-size: 20px; margin: 4px 0 0; color: #3ddc84; }
+  p { margin: 0; max-width: 34em; text-align: center; }
+  video { width: 100%; max-height: 60vh; object-fit: contain; background: #000; border: 1px solid #1f2a25; }
+  button { font: inherit; font-weight: 600; color: #0a0d0c; background: #3ddc84; border: 0;
+           padding: 14px 26px; min-height: 48px; cursor: pointer; }
+  #status { color: #8fa39a; font-size: 15px; }
+  #status.ok { color: #3ddc84; }
+  #status.bad { color: #ff5f56; }
+</style>
+<h1>TV eyes</h1>
+<p>Stand the phone so the back camera sees the whole TV screen, then tap Start. Keep this page open.</p>
+<button id="start">Start camera</button>
+<video id="view" playsinline muted autoplay></video>
+<p id="status">Camera off</p>
+<script>
+const view = document.getElementById("view");
+const status = document.getElementById("status");
+const start = document.getElementById("start");
+let lock = null, sent = 0;
+
+function say(text, kind) { status.textContent = text; status.className = kind || ""; }
+
+async function keepAwake() {
+  try { lock = await navigator.wakeLock.request("screen"); } catch (e) { /* older iOS: keep the screen on manually */ }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") keepAwake(); });
+
+start.onclick = async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+    });
+    view.srcObject = stream;
+    await view.play();
+    start.hidden = true;
+    keepAwake();
+    const canvas = document.createElement("canvas");
+    const tick = async () => {
+      if (view.videoWidth) {
+        canvas.width = view.videoWidth; canvas.height = view.videoHeight;
+        canvas.getContext("2d").drawImage(view, 0, 0);
+        const jpeg = await new Promise(r => canvas.toBlob(r, "image/jpeg", 0.75));
+        try {
+          const r = await fetch("/frame", { method: "POST", body: jpeg });
+          if (!r.ok) throw new Error("PC answered " + r.status);
+          sent++;
+          say("Sending to the PC · " + sent + " pictures", "ok");
+        } catch (e) { say("Can't reach the PC: " + e.message, "bad"); }
+      }
+      setTimeout(tick, 500);
+    };
+    tick();
+  } catch (e) {
+    say("Camera blocked: " + e.message + ". Allow camera access for this page and try again.", "bad");
+  }
+};
+</script>
+</html>

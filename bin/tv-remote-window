@@ -1,0 +1,5 @@
+#!/bin/sh
+# Opens the full-screen keyboard TV remote (bind it to a key, or a bar click). A window rule for class
+# tv-remote makes it full screen (see extras/hyprland.lua); the larger font fills the screen.
+exec kitty --class tv-remote --title 'TV remote' -o background_opacity=1 -o font_size=18 \
+    -o window_padding_width=24 -e "$HOME/.local/bin/tv" remote
